@@ -71,12 +71,15 @@ async function fetchSongDetails(ids) {
       const json = await resp.json();
       const songs = Array.isArray(json && json.songs) ? json.songs : [];
       for (const s of songs) {
+        const album = s.album || {};
         out.push({
           id: String(s.id),
           name: s.name || '',
           artists: (s.artists || s.ar || []).map((a) => (typeof a === 'string' ? a : a && a.name)).filter(Boolean),
           alias: s.alias || s.alia || [],
-          album: (s.album && s.album.name) || '',
+          album: album.name || '',
+          cover: album.picUrl || '',
+          year: album.publishTime ? new Date(album.publishTime).getFullYear() : '',
           durationMs: Number(s.duration || s.dt || 0) || 0,
           no: s.no || 0,
           fee: typeof s.fee === 'number' ? s.fee : undefined
@@ -107,7 +110,7 @@ async function handle(msg) {
   switch (msg.type) {
     case 'NCM_FETCH_AUDIO': {
       await ensureOffscreen();
-      return toOffscreen({ type: 'FETCH_AUDIO', urls: msg.urls, key: msg.key });
+      return toOffscreen({ type: 'FETCH_AUDIO', urls: msg.urls, key: msg.key, meta: msg.meta });
     }
     case 'NCM_TAKE_BUFFER': {
       await ensureOffscreen();

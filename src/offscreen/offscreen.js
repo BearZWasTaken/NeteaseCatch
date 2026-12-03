@@ -68,7 +68,33 @@
     }
   }
 
-  async function fetchAudio(urls, key) {
+  async function fetchCover(url) {
+    if (!url) return null;
+    const u = url + (url.includes('?') ? '&' : '?') + 'param=500y500';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const resp = await fetch(u, { credentials: 'omit', signal: ctrl.signal });
+      if (!resp.ok) return null;
+      const buf = await resp.arrayBuffer();
+      if (buf.byteLength < 1024 || buf.byteLength > 4 * 1024 * 1024) return null;
+      const ct = resp.headers.get('content-type') || 'image/jpeg';
+      return { bytes: new Uint8Array(buf), mime: /png/i.test(ct) ? 'image/png' : 'image/jpeg' };
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** 写入 ID3v2.3 标签（标题/艺术家/专辑/音轨/年份/时长/封面） */
+  async function applyMeta(buf, meta) {
+    if (!NCM.id3) return null;
+    const cover = await fetchCover(meta.cover);
+    return NCM.id3.compose(new Uint8Array(buf), meta, cover).buffer;
+  }
+
+  async function fetchAudio(urls, key, meta) {
     const tried = [];
     const hostOf = (u) => {
       try {
@@ -86,8 +112,21 @@
         continue;
       }
       const durationSec = NCM.mp3 ? NCM.mp3.duration(res.buf) : 0;
-      pool.set(key, { buf: res.buf, durationSec, ts: Date.now() });
-      return { ok: true, key, durationSec };
+      let finalBuf = res.buf;
+      let tagged = false;
+      if (meta) {
+        try {
+          const composed = await applyMeta(res.buf, meta);
+          if (composed) {
+            finalBuf = composed;
+            tagged = true;
+          }
+        } catch (e) {
+          /* 标签属于附加信息，写入失败不影响音频本身 */
+        }
+      }
+      pool.set(key, { buf: finalBuf, durationSec, ts: Date.now() });
+      return { ok: true, key, durationSec, tagged };
     }
     return { ok: false, error: tried.length ? tried.join('；') : '没有可用的音频地址' };
   }
@@ -167,7 +206,7 @@
     (async () => {
       switch (msg.type) {
         case 'FETCH_AUDIO':
-          return fetchAudio(msg.urls, msg.key);
+          return fetchAudio(msg.urls, msg.key, msg.meta);
         case 'TAKE_BUFFER':
           return takeBuffer(msg.key);
         case 'SAVE_BLOB':

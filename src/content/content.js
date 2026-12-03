@@ -93,6 +93,8 @@
         artists: m.artists && m.artists.length ? m.artists : stub.artists || [],
         alias: m.alias || stub.alias || [],
         album: m.album || stub.album || '',
+        cover: m.cover || '',
+        year: m.year || '',
         durationMs: Number(m.durationMs || stub.durationMs || 0) || 0,
         no: Number(m.no || 0) || 0,
         fee: m.fee !== undefined ? m.fee : stub.fee
@@ -344,7 +346,16 @@
 
       const key = G.uid();
       const urls = candidateUrls(task);
-      const fetched = await send({ type: 'NCM_FETCH_AUDIO', urls, key });
+      const meta = {
+        title: task.name,
+        artists: task.artists || [],
+        album: task.album || '',
+        cover: task.cover || '',
+        track: task.no || '',
+        year: task.year || '',
+        durationMs: task.durationMs || 0
+      };
+      const fetched = await send({ type: 'NCM_FETCH_AUDIO', urls, key, meta });
       if (!fetched || !fetched.ok) throw new Error((fetched && fetched.error) || '获取音频失败');
 
       if (cfg.verifyDuration && task.durationMs > 0) {
@@ -411,6 +422,9 @@
       id: s.id,
       name: s.name,
       artists: s.artists || [],
+      album: s.album || '',
+      cover: s.cover || '',
+      year: s.year || '',
       durationMs: s.durationMs || 0,
       no: s.no || 0,
       fee: s.fee,

@@ -4,7 +4,7 @@
   "private": true,
   "description": "网易云音乐网页版 MP3 下载浏览器扩展（Manifest V3）",
   "scripts": {
-    "test": "node tests/selftest.js && node tests/cmd-channel.js && node tests/verify-manifest.js",
+    "test": "node tests/selftest.js && node tests/id3.js && node tests/cmd-channel.js && node tests/verify-manifest.js",
     "check": "node tests/verify-manifest.js"
   },
   "keywords": ["chrome-extension", "manifest-v3", "music", "netease", "mp3", "downloader"],
