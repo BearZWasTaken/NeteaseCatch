@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>NeteaseCatch 设置</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --red: #ec4141;
+        --bg: #f7f7f9;
+        --card: #ffffff;
+        --text: #1f1f24;
+        --sub: #6c6c78;
+        --line: #e6e6ec;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17171b;
+          --card: #202027;
+          --text: #f1f1f5;
+          --sub: #9a9aa6;
+          --line: #2e2e37;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 40px 20px 80px;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
+      }
+      .page { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 6px; }
+      .lead { color: var(--sub); margin: 0 0 28px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+      }
+      .card h2 { font-size: 15px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+      .card h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--red); }
+      .row { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+      .row:last-child { border-bottom: 0; }
+      .row .k { width: 190px; flex: none; }
+      .row .k small { display: block; color: var(--sub); font-weight: 400; font-size: 12px; }
+      .row .v { flex: 1; min-width: 0; }
+      input[type="text"], input[type="number"], select {
+        width: 100%;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+      input[type="number"] { width: 90px; }
+      label.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+      .hint { color: var(--sub); font-size: 12px; margin-top: 4px; }
+      .actions { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+      button {
+        height: 36px;
+        padding: 0 18px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+      button:hover { filter: brightness(1.06); }
+      .status { font-size: 12px; color: var(--sub); }
+      code { background: rgba(128, 128, 128, 0.15); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>网易云音乐下载器 · 设置</h1>
+      <p class="lead">
+        插件在网页版网易云音乐页面右下角显示 <code>[ 下载 ][∨]</code> 按钮，一键抓取当前单曲或整个歌单的音频并保存为 MP3。
+      </p>
+
+      <div class="card">
+        <h2>保存位置</h2>
+        <div class="row">
+          <div class="k">保存模式<small>自定义目录可直接写入任意本地文件夹</small></div>
+          <div class="v">
+            <select id="dirMode">
+              <option value="browser">浏览器下载目录 + 子目录（推荐，免授权）</option>
+              <option value="fs">自定义本地目录（需在音乐页面点面板顶部的目录路径授权）</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="k">下载子目录<small>仅浏览器模式生效</small></div>
+          <div class="v">
+            <input type="text" id="browserSubdir" placeholder="NeteaseCatch" />
+            <div class="hint">例：<code>NeteaseCatch</code> → 保存为 <code>下载目录\NeteaseCatch\歌单名\歌手 - 歌名.mp3</code></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="k">自定义目录</div>
+          <div class="v">
+            <div class="hint">
+              请在网易云音乐页面点开右下角面板，面板顶部就是「下载目录」：点「浏览…」就能选一个文件夹。选好之后浏览器会记住，刷新页面依然有效。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>下载行为</h2>
+        <div class="row">
+          <div class="k">并发数<small>同时下载几首（1-4）</small></div>
+          <div class="v"><input type="number" id="concurrency" min="1" max="4" step="1" /></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="save">保存设置</button>
+        <span class="status" id="status"></span>
+      </div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "网易云音乐下载器 · NeteaseCatch",
+  "short_name": "NeteaseCatch",
+  "version": "1.0.4",
+  "minimum_chrome_version": "116",
+  "description": "在网页版网易云音乐播放页面抓取音频，一键下载单曲 / 歌单为 MP3。",
+  "author": "NeteaseCatch",
+  "permissions": [
+    "downloads",
+    "storage",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "*://music.163.com/*",
+    "*://*.music.163.com/*",
+    "*://*.126.net/*",
+    "*://*.127.net/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://music.163.com/*"],
+      "js": ["src/content/inject-main.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://music.163.com/*"],
+      "js": [
+        "src/lib/util.js",
+        "src/lib/mp3.js",
+        "src/lib/pageinfo.js",
+        "src/content/fs.js",
+        "src/content/ui.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED",
+      "all_frames": false
+    }
+  ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "网易云音乐下载器（点击打开设置）",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
+
+
