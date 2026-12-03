@@ -28,7 +28,7 @@
   G.sanitizeName = function (input, maxBytes = 190) {
     let s = String(input == null ? '' : input)
       .replace(INVISIBLE, '')
-      .replace(FORBIDDEN, '_')
+      .replace(FORBIDDEN, '')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s]+/, '')
       .replace(/[.\s]+$/, '')
@@ -52,12 +52,15 @@
   };
 
   /**
-   * 生成最终文件名：
+   * 生成最终文件名，对齐网易云官方客户端的命名习惯：
    *   "Alan Walker,K-391,Boy In Space - Paradise (PUBG MOBILE合作曲).mp3"
+   * - 歌手之间用逗号，最多保留前三位
+   * - Windows 不允许的符号直接去掉（官方是删，不是替换）
    */
   G.buildFileName = function (song, cfg) {
     cfg = cfg || {};
-    const artists = G.joinArtists(song.artists);
+    const rawArtists = Array.isArray(song.artists) ? song.artists : song.artists ? [song.artists] : [];
+    const artists = G.joinArtists(rawArtists.slice(0, 3));
     let title = String(song.name || song.title || song.id || '').trim() || String(song.id || '');
 
     if (cfg.appendAlias && Array.isArray(song.alias) && song.alias.length) {

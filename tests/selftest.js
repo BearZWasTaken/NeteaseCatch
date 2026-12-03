@@ -37,9 +37,18 @@ test('无数组合唱时只用歌名', () => {
   assert.strictEqual(NCM.buildFileName({ name: '晴天', artists: [] }), '晴天.mp3');
 });
 
-test('非法字符替换为下划线', () => {
-  const n = NCM.buildFileName({ name: 'a/b:c*d?e"f<g>h|i', artists: ['X'] });
-  assert.strictEqual(n, 'X - a_b_c_d_e_f_g_h_i.mp3');
+test('歌手超过三位只保留前三位（对齐官方客户端）', () => {
+  const n = NCM.buildFileName({
+    name: 'Ceasefire (Feat. Becca Krueger, Eliason)',
+    artists: ['BEAUZ', 'Luke Anders', 'Ducka Shan', 'Becca Krueger', 'Eliason']
+  });
+  assert.strictEqual(n, 'BEAUZ,Luke Anders,Ducka Shan - Ceasefire (Feat. Becca Krueger, Eliason).mp3');
+});
+
+test('Windows 不允许的符号直接删除（官方习惯）', () => {
+  const n = NCM.buildFileName({ name: 'Is There Really No Happiness?', artists: ['Porter Robinson'] });
+  assert.strictEqual(n, 'Porter Robinson - Is There Really No Happiness.mp3');
+  assert.strictEqual(NCM.buildFileName({ name: 'a/b:c*d?e"f<g>h|i', artists: ['X'] }), 'X - abcdefghi.mp3');
 });
 
 test('剔除不可见的方向控制字符（U+202C）', () => {
