@@ -2,7 +2,13 @@
 (function (root) {
   const G = (root.NCM = root.NCM || {});
 
-  const ILLEGAL = /[\\/:*?"<>|\u0000-\u001f\u007f]/g;
+  // Windows 文件名禁止的符号
+  const FORBIDDEN = /[\\/:*?"<>|]/g;
+  // 控制字符 + 零宽字符 + 双向文本格式字符（U+200B-U+200F、U+202A-U+202E、U+2060-U+206F…）。
+  // 它们肉眼不可见，但会让 Chrome 的下载器拒绝整个文件名 —— 部分歌曲名里确实带着 U+202C。
+  const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/g;
+  // Windows 保留设备名，不能直接当文件名
+  const WIN_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
   /** 按 UTF-8 字节数截断，避免超过文件系统单段 255 字节限制 */
   function truncateBytes(str, maxBytes) {
@@ -21,11 +27,13 @@
 
   G.sanitizeName = function (input, maxBytes = 190) {
     let s = String(input == null ? '' : input)
-      .replace(ILLEGAL, '_')
+      .replace(INVISIBLE, '')
+      .replace(FORBIDDEN, '_')
       .replace(/\s+/g, ' ')
       .replace(/^[.\s]+/, '')
       .replace(/[.\s]+$/, '')
       .trim();
+    if (WIN_RESERVED.test(s)) s = '_' + s;
     if (!s) s = '未知歌曲';
     s = truncateBytes(s, maxBytes).replace(/[.\s]+$/, '');
     return s || '未知歌曲';

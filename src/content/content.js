@@ -212,7 +212,6 @@
     const finished = state.tasks.filter((t) => t.status === 'done' || t.status === 'skip' || t.status === 'fail');
     const okCount = state.tasks.filter((t) => t.status === 'done').length;
     const skipCount = state.tasks.filter((t) => t.status === 'skip').length;
-    const failCount = state.tasks.filter((t) => t.status === 'fail').length;
 
     let title = '未识别到歌曲';
     let label = '下载';
@@ -241,7 +240,6 @@
     const parts = [];
     if (okCount) parts.push(`成功 ${okCount}`);
     if (skipCount) parts.push(`跳过 ${skipCount}`);
-    if (failCount) parts.push(`失败 ${failCount}`);
     if (state.running) parts.push('正在下载，请勿关闭页面');
     if (!parts.length) parts.push('点「下载」开始，进度显示在按钮上');
     G.ui.setFooter(parts.join(' · '));

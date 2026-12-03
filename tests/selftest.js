@@ -42,6 +42,20 @@ test('非法字符替换为下划线', () => {
   assert.strictEqual(n, 'X - a_b_c_d_e_f_g_h_i.mp3');
 });
 
+test('剔除不可见的方向控制字符（U+202C）', () => {
+  const n = NCM.buildFileName({ name: "We're The Same\u202C\u202C", artists: ['Vigiland', 'Alexander Tidebrink'] });
+  assert.strictEqual(n, "Vigiland,Alexander Tidebrink - We're The Same.mp3");
+  assert.ok(!/[\u202a-\u202e]/.test(n), '文件名不应残留方向控制字符');
+});
+
+test('剔除零宽字符与控制字符', () => {
+  assert.strictEqual(NCM.buildFileName({ name: 'A\u200BB\uFEFFC\u0001D', artists: [] }), 'ABCD.mp3');
+});
+
+test('Windows 保留设备名自动加前缀', () => {
+  assert.strictEqual(NCM.buildFileName({ name: 'CON', artists: [] }), '_CON.mp3');
+});
+
 test('超长文件名按字节截断且保留扩展名', () => {
   const long = '长'.repeat(300);
   const n = NCM.buildFileName({ name: long, artists: ['歌手'] });

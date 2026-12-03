@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "网易云音乐下载器 · NeteaseCatch",
   "short_name": "NeteaseCatch",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "minimum_chrome_version": "116",
   "description": "在网页版网易云音乐播放页面抓取音频，一键下载单曲 / 歌单为 MP3。",
   "author": "NeteaseCatch",
@@ -62,6 +62,7 @@
     "128": "icons/icon128.png"
   }
 }
+
 
 
 

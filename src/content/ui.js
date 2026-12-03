@@ -104,6 +104,26 @@
     display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 12px; line-height: 1.35;
   }
   .list li:hover { background: rgba(255,255,255,.04); }
+
+  .fail-box {
+    flex: none; display: flex; flex-direction: column;
+    border-top: 1px solid rgba(236,65,65,.35);
+    background: rgba(236,65,65,.09);
+  }
+  .fail-box[hidden] { display: none; }
+  .fail-title {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px 6px; font-size: 12px; font-weight: 700;
+    color: #ff5252; letter-spacing: .3px;
+  }
+  .fail-title::before {
+    content: ""; width: 3px; height: 12px; border-radius: 2px; background: #ff5252; flex: none;
+  }
+  .fail-list { flex: none; max-height: 132px; }
+  .fail-list li { padding: 6px 14px; }
+  .fail-list .nm { color: #ffb3b3; }
+  .fail-list .ar { color: #b06a6a; }
+  .fail-list .tag { color: #ff5252; }
   .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: #666; }
   .dot.running { background: #ffb300; animation: pulse 1s infinite; }
   .dot.done { background: #33c46b; }
@@ -195,8 +215,15 @@
     actions.append(btnOpt, btnClear);
 
     const list = el('ul', 'list');
+
+    const failBox = el('div', 'fail-box');
+    failBox.hidden = true;
+    const failTitle = el('div', 'fail-title', '下载失败 0 首');
+    const failList = el('ul', 'list fail-list');
+    failBox.append(failTitle, failList);
+
     const foot = el('div', 'foot', '点「下载」开始，进度会显示在按钮上。');
-    panel.append(dirBox, head, actions, list, foot);
+    panel.append(dirBox, head, actions, list, failBox, foot);
 
     const bar = el('div', 'bar');
     const btn = el('button', 'btn');
@@ -225,6 +252,9 @@
       subLeft,
       subRight,
       list,
+      failBox,
+      failTitle,
+      failList,
       foot,
       btn,
       fill,
@@ -292,11 +322,26 @@
     if (refs.foot) refs.foot.textContent = text;
   };
 
-  UI.setTasks = function (tasks) {
-    if (!refs.list) return;
-    if (refs.list.children.length !== tasks.length) {
-      refs.list.textContent = '';
-      for (let i = 0; i < tasks.length; i++) {
+  function updateItem(li, t) {
+    const r = li && li.__refs;
+    if (!r) return;
+    const name = t.name || t.fileName || String(t.id);
+    if (r.nm.textContent !== name) r.nm.textContent = name;
+    const arText = (t.artists || []).join(', ');
+    if (r.ar.textContent !== arText) r.ar.textContent = arText;
+    r.dot.className = 'dot ' + t.status;
+    const tagText = t.note || STATUS_TEXT[t.status] || '';
+    if (r.tag.textContent !== tagText) r.tag.textContent = tagText;
+    r.tag.className = 'tag ' + t.status;
+    li.title = t.error || '';
+  }
+
+  /** 按歌曲 id 序列做增量渲染：顺序/成员不变时只更新字段，变了才重建 */
+  function renderList(ul, items) {
+    const sig = items.map((t) => t.id).join(',');
+    if (ul.__sig !== sig) {
+      ul.textContent = '';
+      for (const t of items) {
         const li = el('li');
         const dot = el('span', 'dot');
         const meta = el('span', 'meta');
@@ -306,24 +351,22 @@
         const tag = el('span', 'tag');
         li.append(dot, meta, tag);
         li.__refs = { dot, nm, ar, tag };
-        refs.list.appendChild(li);
+        ul.appendChild(li);
       }
+      ul.__sig = sig;
     }
-    for (let i = 0; i < tasks.length; i++) {
-      const t = tasks[i];
-      const li = refs.list.children[i];
-      const r = li && li.__refs;
-      if (!r) continue;
-      const name = t.name || t.fileName || String(t.id);
-      if (r.nm.textContent !== name) r.nm.textContent = name;
-      const arText = (t.artists || []).join(', ');
-      if (r.ar.textContent !== arText) r.ar.textContent = arText;
-      r.dot.className = 'dot ' + t.status;
-      const tagText = t.note || STATUS_TEXT[t.status] || '';
-      if (r.tag.textContent !== tagText) r.tag.textContent = tagText;
-      r.tag.className = 'tag ' + t.status;
-      li.title = t.error || '';
-    }
+    for (let i = 0; i < items.length; i++) updateItem(ul.children[i], items[i]);
+  }
+
+  UI.setTasks = function (tasks) {
+    if (!refs.list) return;
+    const failed = tasks.filter((t) => t.status === 'fail');
+    const rest = tasks.filter((t) => t.status !== 'fail');
+    renderList(refs.list, rest);
+    renderList(refs.failList, failed);
+    refs.failBox.hidden = failed.length === 0;
+    const text = `下载失败 ${failed.length} 首`;
+    if (refs.failTitle.textContent !== text) refs.failTitle.textContent = text;
   };
 
   let toastTimer = null;
