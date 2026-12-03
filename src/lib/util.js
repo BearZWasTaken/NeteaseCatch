@@ -99,6 +99,7 @@
   G.DEFAULT_CONFIG = {
     dirMode: 'browser', // 'fs' = 自定义目录（需授权），'browser' = 浏览器下载目录 + 子目录
     browserSubdir: 'NeteaseCatch',
+    playlistFolder: true, // 歌单下载到以歌单名命名的子目录
     concurrency: 2,
     appendAlias: false,
     trackNumber: false,

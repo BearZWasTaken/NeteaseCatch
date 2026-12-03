@@ -78,6 +78,21 @@
   }
   .dir-browse:hover { filter: brightness(1.08); }
 
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .opt-label { font-size: 12px; color: #c3c3cd; }
+  .switch {
+    flex: none; position: relative; width: 34px; height: 18px; padding: 0; border: 0;
+    border-radius: 9px; background: #3a3a42; cursor: pointer;
+    transition: background .18s ease;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    transition: transform .18s ease;
+  }
+  .switch.on { background: #ec4141; }
+  .switch.on::after { transform: translateX(16px); }
+
   .actions { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
   .mini {
     flex: 1; height: 28px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12);
@@ -152,7 +167,16 @@
     const dirBtn = el('button', 'dir-browse', '浏览…');
     dirBtn.type = 'button';
     dirRow.append(dirPath, dirBtn);
-    dirBox.append(dirHead, dirRow);
+
+    const optRow = el('div', 'opt');
+    const optLabel = el('span', 'opt-label', '歌单下载到单独目录');
+    const optSwitch = el('button', 'switch');
+    optSwitch.type = 'button';
+    optSwitch.setAttribute('role', 'switch');
+    optSwitch.setAttribute('aria-checked', 'false');
+    optRow.append(optLabel, optSwitch);
+
+    dirBox.append(dirHead, dirRow, optRow);
 
     /* —— 页面信息 —— */
     const head = el('div', 'head');
@@ -190,11 +214,33 @@
     shadow.append(style, wrap);
     document.documentElement.appendChild(host);
 
-    refs = { host, panel, dirPath, dirBadge, dirBtn, title, subLeft, subRight, list, foot, btn, fill, txt, caret, toast };
+    refs = {
+      host,
+      panel,
+      dirPath,
+      dirBadge,
+      dirBtn,
+      optSwitch,
+      title,
+      subLeft,
+      subRight,
+      list,
+      foot,
+      btn,
+      fill,
+      txt,
+      caret,
+      toast
+    };
 
     btn.addEventListener('click', () => handlers.onMain && handlers.onMain());
     caret.addEventListener('click', () => UI.toggle());
     dirBtn.addEventListener('click', () => handlers.onPickDir && handlers.onPickDir());
+    optSwitch.addEventListener('click', () => {
+      const next = !optSwitch.classList.contains('on');
+      UI.setPlaylistFolder(next);
+      if (handlers.onTogglePlaylistFolder) handlers.onTogglePlaylistFolder(next);
+    });
     btnOpt.addEventListener('click', () => handlers.onOptions && handlers.onOptions());
     btnClear.addEventListener('click', () => handlers.onClear && handlers.onClear());
   };
@@ -218,6 +264,14 @@
     refs.dirBadge.className = 'badge' + (info.tone === 'warn' ? ' warn' : info.mode === 'fs' ? '' : ' browser');
     const btnText = info.mode === 'fs' ? '更换' : '浏览…';
     if (refs.dirBtn.textContent !== btnText) refs.dirBtn.textContent = btnText;
+  };
+
+  /** 歌单是否下载到单独目录 */
+  UI.setPlaylistFolder = function (on) {
+    if (!refs.optSwitch) return;
+    refs.optSwitch.classList.toggle('on', !!on);
+    refs.optSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+    refs.optSwitch.title = on ? '歌单会下载到以歌单名命名的子目录' : '歌单直接下载到当前目录';
   };
 
   UI.setHeader = function (title, left, right) {

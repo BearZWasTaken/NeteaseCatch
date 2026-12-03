@@ -246,12 +246,13 @@
     if (!parts.length) parts.push('点「下载」开始，进度显示在按钮上');
     G.ui.setFooter(parts.join(' · '));
 
+    G.ui.setPlaylistFolder(state.cfg.playlistFolder !== false);
     void refreshDir(false);
   }
 
   /* ---------------- 下载 ---------------- */
   function subDirParts() {
-    if (state.ctx.kind === 'playlist') {
+    if (state.ctx.kind === 'playlist' && state.cfg.playlistFolder !== false) {
       return [G.sanitizeName(state.ctx.name || '歌单', 60)];
     }
     return [];
@@ -463,9 +464,16 @@
     }
   }
 
+  /** 歌单是否下载到以歌单名命名的子目录 */
+  async function onTogglePlaylistFolder(enabled) {
+    state.cfg = await G.saveConfig({ playlistFolder: !!enabled });
+    render();
+  }
+
   G.ui.mount({
     onMain: startDownload,
     onPickDir,
+    onTogglePlaylistFolder,
     onOptions: () => send({ type: 'NCM_OPEN_OPTIONS' }),
     onClear: () => {
       if (state.running) return;
